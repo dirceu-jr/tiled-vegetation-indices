@@ -198,7 +198,7 @@ class VegetationIndex
     # But... ~ Using min/max different then set min/max does "clip" results bellow or above min/max ~
     result = ((result-min) / (max-min).to_f) * 256
 
-    rdylgn_image = Vips::Image.new_from_array(RdYlGn_lut).bandfold
+    rdylgn_image = Vips::Image.new_from_array(RdYlGn_lut).bandfold.cast(:uchar).copy(interpretation: :srgb)
     rgb = result.maplut(rdylgn_image)
 
     alpha.nil? ? rgb : rgb.bandjoin(alpha)
