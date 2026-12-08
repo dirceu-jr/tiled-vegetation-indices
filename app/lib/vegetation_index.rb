@@ -44,13 +44,13 @@ class VegetationIndex
   end
 
   def self.ndvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     index = (nir - r) / (nir + r)
     [alpha, index]
   end
 
   def self.bai(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     index = (((r - 0.1) ** 2) + ((nir - 0.06) ** 2)) ** -1
@@ -64,19 +64,19 @@ class VegetationIndex
   end
 
   def self.gndvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (nir - g) / (nir + g)
     [alpha, index]
   end
 
   def self.ior(image, band_order)
-    r, g, b, alpha = bandsplit(image, band_order)
+    r, _g, b, alpha = bandsplit(image, band_order)
     index = r / b
     [alpha, index]
   end
 
   def self.savi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     l = 0.5
@@ -85,7 +85,7 @@ class VegetationIndex
   end
 
   def self.mnli(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     l = 0.5
@@ -94,13 +94,13 @@ class VegetationIndex
   end
 
   def self.msr(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     index = ((nir / r) - 1) / (((nir / r) ** 0.5) + 1)
     [alpha, index]
   end
 
   def self.rdvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     index = (nir - r) / ((nir + r) ** 0.5)
@@ -108,7 +108,7 @@ class VegetationIndex
   end
 
   def self.tdvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     index = ((nir - r) * 1.5) / (((nir ** 2) + r + 0.5) ** 0.5)
@@ -116,7 +116,7 @@ class VegetationIndex
   end
 
   def self.osavi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     y = 0.16
@@ -125,13 +125,13 @@ class VegetationIndex
   end
 
   def self.ngri(image, band_order)
-    r, g, b, alpha = bandsplit(image, band_order)
+    r, g, _b, alpha = bandsplit(image, band_order)
     index = (g - r) / (g + r)
     [alpha, index]
   end
 
   def self.lai(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     r = r / 255.0
     nir = nir / 255.0
     l = 0.5
@@ -159,13 +159,13 @@ class VegetationIndex
   end
 
   def self.grvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = nir / g
     [alpha, index]
   end
 
   def self.ndwi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (g - nir) / (g + nir)
     [alpha, index]
   end
@@ -177,7 +177,7 @@ class VegetationIndex
   end
 
   def self.ci_g(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (nir / g) - 1
     [alpha, index]
   end
@@ -233,7 +233,7 @@ class VegetationIndex
       resized.write_to_file(thumb_filename)
     end
   end
-  
+
   def self.run_and_store_indices_statistics(type_of, orthophoto_thumb, band_order)
 
     if type_of == :rgb
