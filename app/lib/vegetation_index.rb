@@ -44,14 +44,16 @@ class VegetationIndex
   end
 
   def self.ndvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     index = (nir - r) / (nir + r)
     [alpha, index]
   end
 
   def self.bai(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
-    index = ((-r + 0.1) ** 2) + ((-nir + 0.06) ** 2) ** -1
+    r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
+    index = (((r - 0.1) ** 2) + ((nir - 0.06) ** 2)) ** -1
     [alpha, index]
   end
 
@@ -61,120 +63,115 @@ class VegetationIndex
     [alpha, index]
   end
 
-  # OBS - Need Image with Green Band
-  def self.gndvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
-    index = (nir - g) / (nir + g)
-    [alpha, index]
-  end
-
-  # OBS - Need Image with Green Band
-  def self.grvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
-    index = nir - g
-    [alpha, index]
-  end
-
   def self.ior(image, band_order)
-    r, g, b, alpha = bandsplit(image, band_order)
+    r, _g, b, alpha = bandsplit(image, band_order)
     index = r / b
     [alpha, index]
   end
 
   def self.savi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     l = 0.5
     index = ((nir - r) / (nir + r + l)) * (1 + l)
     [alpha, index]
   end
 
   def self.mnli(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     l = 0.5
     index = (((nir ** 2) - r) * (1 + l)) / ((nir ** 2) + r + l)
     [alpha, index]
   end
 
   def self.msr(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     index = ((nir / r) - 1) / (((nir / r) ** 0.5) + 1)
     [alpha, index]
   end
 
   def self.rdvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
     index = (nir - r) / ((nir + r) ** 0.5)
     [alpha, index]
   end
 
   def self.tdvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
-    l = 0.5
-    index = (((nir - r) / (nir + r)) + l) ** 0.5
+    r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
+    index = ((nir - r) * 1.5) / (((nir ** 2) + r + 0.5) ** 0.5)
     [alpha, index]
   end
 
   def self.osavi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
-    l = 1.5
-    index = ((nir - r) / (nir + r + 0.16)) * l
+    r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
+    y = 0.16
+    index = ((nir - r) / (nir + r + y)) * (1 + y)
     [alpha, index]
   end
 
   def self.ngri(image, band_order)
-    r, g, b, alpha = bandsplit(image, band_order)
+    r, g, _b, alpha = bandsplit(image, band_order)
     index = (g - r) / (g + r)
     [alpha, index]
   end
 
   def self.lai(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
     l = 0.5
 
-    index = (-(-(((nir - r) / (nir + r + l)) * (1 + l)) + 0.69).log() / 0.59) / 0.91
+    savi = ((nir - r) / (nir + r + l)) * (1 + l)
+    index = -(((-savi + 0.69) / 0.59).log()) / 0.91
 
     [alpha, index]
   end
 
   def self.evi(image, band_order)
     r, b, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    b = b / 255.0
+    nir = nir / 255.0
 
     gc = 2.5
-    l = 1
-    c1 = 6
+    l = 1.0
+    c1 = 6.0
     c2 = 7.5
 
-    index = ((nir - r) * gc) / nir + l + (r * c1) - (b * c2)
+    index = ((nir - r) * gc) / (nir + (r * c1) - (b * c2) + l)
 
     [alpha, index]
   end
 
   def self.gndvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (nir - g) / (nir + g)
     [alpha, index]
   end
 
   def self.grvi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = nir / g
     [alpha, index]
   end
 
   def self.ndwi(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (g - nir) / (g + nir)
     [alpha, index]
   end
 
   def self.cvi(image, band_order)
     r, g, nir, alpha = bandsplit(image, band_order)
-    index = (nir - r) / g
+    index = (nir * r) / (g ** 2)
     [alpha, index]
   end
 
   def self.ci_g(image, band_order)
-    r, g, nir, alpha = bandsplit(image, band_order)
+    _r, g, nir, alpha = bandsplit(image, band_order)
     index = (nir / g) - 1
     [alpha, index]
   end
