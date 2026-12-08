@@ -148,48 +148,6 @@ function renderIndexHistogram() {
   });
 }
 
-function histogramPercentile(bins, total, p) {
-  var target = total * p;
-  var cumulative = 0;
-
-  for (var i = 0; i < bins.length; i++) {
-    var next = cumulative + bins[i];
-    if (next >= target && bins[i] > 0) {
-      var fraction = (target - cumulative) / bins[i];
-      return (i + fraction) / bins.length;
-    }
-    cumulative = next;
-  }
-
-  return 1;
-}
-
-function findClippedMinMax() {
-  if (typeof statistics.clipped_min === "number" && typeof statistics.clipped_max === "number") {
-    clipped_min = statistics.clipped_min;
-    clipped_max = statistics.clipped_max;
-    return;
-  }
-
-  var data = statistics.histogram_256;
-  var sum = data.reduce(add, 0);
-
-  if (sum === 0) {
-    clipped_min = statistics.min;
-    clipped_max = statistics.max;
-    return;
-  }
-
-  var range = statistics.max - statistics.min;
-  clipped_min = statistics.min + histogramPercentile(data, sum, 0.03) * range;
-  clipped_max = statistics.min + histogramPercentile(data, sum, 0.97) * range;
-}
-
-// used to sum array values with Array.reduce(fn, 0)
-function add(a, b) {
-  return a + b;
-}
-
 // Remaps value (that has an expected range of in_low to in_high) into a target range of to_low to to_high
 function math_map_value(value, in_low, in_high, to_low, to_high) {
   if (in_high === in_low) {
@@ -378,7 +336,8 @@ $("#vi").change(function() {
       // updated global statistics
       window.statistics = statistics;
 
-      findClippedMinMax();
+      clipped_min = statistics.clipped_min;
+      clipped_max = statistics.clipped_max;
       clip = true;
 
       // is VI so renders histogram
