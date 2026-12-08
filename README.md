@@ -66,7 +66,7 @@ Now you can call `apply_index` for each tile generated from the full dimension o
 
 #### [Chartist](https://gionkunz.github.io/chartist-js/)
 
-#### [jQuery 3.4.0](https://jquery.com/)
+#### [jQuery 3.8.0](https://jquery.com/)
 
 #### [Multirange](https://leaverou.github.io/multirange/)
 

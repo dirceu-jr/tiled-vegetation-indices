@@ -12,7 +12,7 @@
 //
 //= require rails-ujs
 //= require activestorage
-//= require jquery-3.4.0.min.js
+//= require jquery-3.8.0.min.js
 //= require leaflet.js
 //= require leaflet-asset-pipeline.js
 //= require d3-color.min.js
