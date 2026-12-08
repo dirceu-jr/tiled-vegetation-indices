@@ -214,6 +214,10 @@ function math_map_value(value, in_low, in_high, to_low, to_high) {
 
 // Generate a colormap using d3-scale-chromatic
 function generateColorMap(colormap, nshades) {
+  if (nshades <= 1) {
+    return [d3.interpolateRdYlGn(0.5)];
+  }
+
   var
     step = 1/(nshades-1),
     result = []
@@ -272,6 +276,7 @@ function renderRangeInput(holder) {
   // when value of range selector changes
   $("#range_selector input").on("input", function() {
     updateMinMaxLabels(this.valueLow, this.valueHigh);
+    reColorizeIndexHistogram(this.valueLow, this.valueHigh);
   });
 }
 
@@ -288,30 +293,36 @@ function updateMinMaxLabels(valueLow, valueHigh) {
 }
 
 // when user select a custom range of min/max we re-colorize Histogram Graph considering select range
-function reColorizeIndexHistogram() {
-  if (clip) {
-    var
-      counter_min = Math.floor(math_map_value(clipped_min, statistics.min, statistics.max, 0, 255)),
-      counter_max = Math.floor(math_map_value(clipped_max, statistics.min, statistics.max, 0, 255)),
-      colors_needed = (counter_max - counter_min) + 1,
-      color_map = generateColorMap("RdYlGn", colors_needed),
-      color_counter = 0
-    ;
-
-    var bars = $("#index_histogram svg .ct-series line");
-    bars.each(function(i) {
-      var color;
-      if (i <= counter_min) {
-        color = color_map[0];
-      } else if (i >= counter_max) {
-        color = color_map[color_map.length-1];
-      } else {
-        color = color_map[color_counter];
-        color_counter++;
-      }
-      this.style = "stroke-width: 1px; stroke: " + color;
-    });
+function reColorizeIndexHistogram(minVal, maxVal) {
+  var hasExplicitRange = minVal !== undefined && maxVal !== undefined;
+  if (!clip && !hasExplicitRange) {
+    return;
   }
+
+  var low = hasExplicitRange ? minVal : clipped_min;
+  var high = hasExplicitRange ? maxVal : clipped_max;
+
+  var
+    counter_min = Math.floor(math_map_value(low, statistics.min, statistics.max, 0, 255)),
+    counter_max = Math.floor(math_map_value(high, statistics.min, statistics.max, 0, 255)),
+    colors_needed = (counter_max - counter_min) + 1,
+    color_map = generateColorMap("RdYlGn", colors_needed),
+    color_counter = 0
+  ;
+
+  var bars = $("#index_histogram svg .ct-series line");
+  bars.each(function(i) {
+    var color;
+    if (i <= counter_min) {
+      color = color_map[0];
+    } else if (i >= counter_max) {
+      color = color_map[color_map.length - 1];
+    } else {
+      color = color_map[color_counter];
+      color_counter++;
+    }
+    this.style.stroke = color;
+  });
 }
 
 function changeTileLayer() {
