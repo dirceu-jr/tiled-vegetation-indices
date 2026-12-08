@@ -4,7 +4,7 @@
 
 .leaflet-control-autolayers-close {
     display: inline-block;
-    background-image: image-url("close.png");
+    background-image: url("close.png");
     height: 18px;
     width: 18px;
     margin-right: 0;
@@ -98,7 +98,7 @@
 
 .selected-remove {
     display: inline-block;
-    background-image: image-url("remove.png");
+    background-image: url("remove.png");
     height: 14px;
     width: 14px;
     margin-right: 4px;
@@ -114,7 +114,7 @@
 
 .selected-up {
     display: inline-block;
-    background-image: image-url("arrow-up.png");
+    background-image: url("arrow-up.png");
     background-repeat: no-repeat;
     background-position: top;
     height: 12px;
@@ -124,7 +124,7 @@
 
 .selected-down {
     display: inline-block;
-    background-image: image-url("arrow-down.png");
+    background-image: url("arrow-down.png");
     background-repeat: no-repeat;
     background-position: top;
     height: 12px;

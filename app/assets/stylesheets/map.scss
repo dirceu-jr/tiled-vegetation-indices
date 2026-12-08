@@ -1,6 +1,6 @@
-@import "leaflet";
-@import "leaflet.auto-layers";
-@import "multirange";
+@use "leaflet" as *;
+@use "leaflet.auto-layers" as *;
+@use "multirange" as *;
 
 body {
     padding: 0;

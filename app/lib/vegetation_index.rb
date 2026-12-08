@@ -1,5 +1,4 @@
 require 'histogram/array'
-require 'colormaps'
 require 'json'
 
 class VegetationIndex
@@ -229,7 +228,7 @@ class VegetationIndex
       image = Vips::Image.new_from_file(filename)
       # OBS: may it be better to scale a variable size?
       scale = 500.to_f/image.width
-      resized = image.resize(scale, {kernel: :lanczos3})
+      resized = image.resize(scale, kernel: :lanczos3)
       resized.write_to_file(thumb_filename)
     end
   end
