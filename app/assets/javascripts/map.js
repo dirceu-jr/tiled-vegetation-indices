@@ -45,10 +45,25 @@ function addTileLayer(info) {
 
 }
 
+function clearIndexHistogram() {
+  if (index_histogram_chart) {
+    index_histogram_chart.detach();
+    index_histogram_chart = null;
+  }
+
+  min_label = null;
+  max_label = null;
+  $("#index_histogram").empty();
+}
+
 function indices_of_base(base) {
 
-  // clear histogram
-  $("#index_histogram").html("");
+  // clear histogram and reset VI state
+  clearIndexHistogram();
+  statistics = null;
+  clip = false;
+  clipped_min = undefined;
+  clipped_max = undefined;
 
   // updates tile
   get_tiles_info(base);
@@ -86,9 +101,7 @@ function renderIndexHistogram() {
     histogram_data = statistics.histogram_256
   ;
 
-  if (index_histogram_chart) {
-    index_histogram_chart.detach();
-  }
+  clearIndexHistogram();
 
   // ! - Sometimes there is a outlier
   for (var i = 0; i < histogram_data.length; i++) {
