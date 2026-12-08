@@ -45,7 +45,6 @@ function addTileLayer(info) {
 
 }
 
-
 function indices_of_base(base) {
 
   // clear histogram
@@ -73,13 +72,11 @@ function indices_of_base(base) {
   $("#vi").html(html.join(""));
 }
 
-
 function get_tiles_info(base) {
   $.ajax("/" + base + "_orthophoto/tiles.json").done(function(info) {
     addTileLayer(info);
   });
 }
-
 
 // render index histogram data as a graph
 function renderIndexHistogram() {
@@ -165,7 +162,6 @@ function renderIndexHistogram() {
   });
 }
 
-
 function histogramPercentile(bins, total, p) {
   var target = total * p;
   var cumulative = 0;
@@ -182,7 +178,6 @@ function histogramPercentile(bins, total, p) {
   return 1;
 }
 
-
 function findClippedMinMax() {
   var data = statistics.histogram_256;
   var sum = data.reduce(add, 0);
@@ -198,18 +193,15 @@ function findClippedMinMax() {
   clipped_max = statistics.min + histogramPercentile(data, sum, 0.97) * range;
 }
 
-
 // used to sum array values with Array.reduce(fn, 0)
 function add(a, b) {
   return a + b;
 }
 
-
 // Remaps value (that has an expected range of in_low to in_high) into a target range of to_low to to_high
 function math_map_value(value, in_low, in_high, to_low, to_high) {
   return to_low + (value - in_low) * (to_high - to_low) / (in_high - in_low);
 }
-
 
 // Generate a colormap using d3-scale-chromatic
 function generateColorMap(colormap, nshades) {
@@ -224,7 +216,6 @@ function generateColorMap(colormap, nshades) {
   
   return result;
 }
-
 
 // clear previous added and add multirange slider
 function renderRangeInput(holder) {
@@ -275,7 +266,6 @@ function renderRangeInput(holder) {
   });
 }
 
-
 // update Index histogram chart labels
 function updateMinMaxLabels(valueLow, valueHigh) {
   if (min_label && min_label[0]) {
@@ -287,7 +277,6 @@ function updateMinMaxLabels(valueLow, valueHigh) {
       max_label[0].setAttribute("x", math_map_value(valueHigh, statistics.min, statistics.max, 0, 254));
   }
 }
-
 
 // when user select a custom range of min/max we re-colorize Histogram Graph considering select range
 function reColorizeIndexHistogram() {
@@ -316,7 +305,6 @@ function reColorizeIndexHistogram() {
   }
 }
 
-
 function changeTileLayer() {
   var
       min = statistics.min,
@@ -341,7 +329,6 @@ function changeTileLayer() {
   tile_layer.setUrl(tile_url.join(""));
 }
 
-
 // initialize base layers
 var basemaps = {
   'Google Maps Hybrid': L.tileLayer('//{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
@@ -363,13 +350,11 @@ var basemaps = {
 
 L.control.layers(basemaps).addTo(map);
 
-
 $("#base").change(function() {
   var val = $(this).val();
 
   indices_of_base(val);
 });
-
 
 $("#vi").change(function() {
   var
