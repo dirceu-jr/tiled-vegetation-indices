@@ -6,6 +6,7 @@ class VegetationIndex
 
   LUT_MUTEX = Mutex.new
   HISTOGRAM_BINS = 256
+  HISTOGRAM_SMOOTH_SIGMA = 2.0
   HISTOGRAM_LOW_PERCENTILE = 0.005
   HISTOGRAM_HIGH_PERCENTILE = 0.995
   CLIP_LOW_PERCENTILE = 0.03
@@ -91,7 +92,29 @@ class VegetationIndex
       freqs[bin] += 1
     end
 
-    freqs
+    smooth_histogram(freqs)
+  end
+
+  def self.smooth_histogram(freqs, sigma = HISTOGRAM_SMOOTH_SIGMA)
+    return freqs if freqs.empty? || sigma <= 0
+
+    radius = (sigma * 3).ceil
+    weights = (-radius..radius).map { |d| Math.exp(-(d * d) / (2.0 * sigma * sigma)) }
+    n = freqs.length
+
+    Array.new(n) do |i|
+      sum = 0.0
+      wsum = 0.0
+      (-radius..radius).each do |d|
+        j = i + d
+        next if j < 0 || j >= n
+
+        w = weights[d + radius]
+        sum += freqs[j] * w
+        wsum += w
+      end
+      (sum / wsum).round(2)
+    end
   end
 
   def self.finite_values(result, alpha = nil)
