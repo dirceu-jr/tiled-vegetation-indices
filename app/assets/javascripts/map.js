@@ -410,5 +410,4 @@ $("#vi").change(function() {
 
 });
 
-
 indices_of_base("rgb");
