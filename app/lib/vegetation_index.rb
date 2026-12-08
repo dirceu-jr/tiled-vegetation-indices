@@ -11,20 +11,22 @@ class VegetationIndex
     image = Vips::Image.new_from_file(filename)
     result = send(index, image, band_order)[1]
 
-    flat_result = result.to_a.flatten
+    # Some VIs can produce NaN or ±Infinity (e.g. division by zero or invalid log domain),
+    # which breaks comparisons, histograms, and min/max calculations.
+    flat_result = finite_values(result)
 
-    # Some VIs thows errors in operations that does comparison between flat_results elements
-    # That is because sometimes the VI results in a NaN Float
-    # So before sorting or calculating min/max we need to remove NaN
-    flat_result.reject! &:nan?
-
-    freqs_256 = flat_result.histogram(256)[1]
+    min, max = flat_result.minmax
+    freqs_256 = flat_result.empty? ? Array.new(256, 0.0) : flat_result.histogram(256)[1]
 
     {
-      min: result.min,
-      max: result.max,
+      min: min,
+      max: max,
       histogram_256: freqs_256
     }
+  end
+
+  def self.finite_values(result)
+    result.to_a.flatten.select(&:finite?)
   end
 
   def self.bandsplit(image, band_order)
@@ -205,16 +207,13 @@ class VegetationIndex
   end
 
   def self.prepare_minmax(result, min, max)
-    unless min.nil?
+    if min.nil? || max.nil?
+      result_min, result_max = finite_values(result).minmax
+      min = min.nil? ? (result_min || 0.0) : min.to_f
+      max = max.nil? ? (result_max || 0.0) : max.to_f
+    else
       min = min.to_f
-    else
-      min = result.min
-    end
-
-    unless max.nil?
       max = max.to_f
-    else
-      max = result.max
     end
 
     [min, max]
