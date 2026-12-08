@@ -71,6 +71,8 @@ class VegetationIndex
 
   def self.savi(image, band_order)
     r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
     l = 0.5
     index = ((nir - r) / (nir + r + l)) * (1 + l)
     [alpha, index]
@@ -78,6 +80,8 @@ class VegetationIndex
 
   def self.mnli(image, band_order)
     r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
     l = 0.5
     index = (((nir ** 2) - r) * (1 + l)) / ((nir ** 2) + r + l)
     [alpha, index]
@@ -91,6 +95,8 @@ class VegetationIndex
 
   def self.rdvi(image, band_order)
     r, _g, nir, alpha = bandsplit(image, band_order)
+    r = r / 255.0
+    nir = nir / 255.0
     index = (nir - r) / ((nir + r) ** 0.5)
     [alpha, index]
   end
