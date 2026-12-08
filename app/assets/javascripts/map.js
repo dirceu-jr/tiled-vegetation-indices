@@ -124,36 +124,20 @@ function renderIndexHistogram() {
         offset: -2
       }
     },
-    // used to colorize chart bars
-    // color_counter = 0,
-    // used in chart for each bar draw
-    draw_counter = 0,
     color_map = generateColorMap("RdYlGn", 256)
   ;
 
   // use Chartist library to draw a chart
-  index_histogram_chart = new Chartist.Bar(holder[0], data, options);
+  index_histogram_chart = new Chartist.BarChart(holder[0], data, options);
 
-  // on draw of every element of chart
-  index_histogram_chart.on("draw", function(context) {
-    // only if element is "bar"
-    if (context.type == "bar") {
-      var color = color_map[draw_counter];
-      draw_counter++;
+  // on chart mount
+  index_histogram_chart.on("mount", function() {
+    // apply a different color in each bar using pre-defined "color_map"
+    $("#index_histogram svg .ct-series line").each(function(i) {
+      this.style.strokeWidth = "1px";
+      this.style.stroke = color_map[i % color_map.length];
+    });
 
-      // apply a different color in each bar using pre-defined "color_map"
-      context.element.attr({
-        style: "stroke-width: 1px; stroke: " + color
-      });
-
-      if (draw_counter >= histogram_data.length) {
-        draw_counter = 0;
-      }
-    }
-  });
-
-  // on chart "draw end"
-  index_histogram_chart.on("created", function() {
     // adjust labels position
     min_label = $(".ct-labels > foreignObject:eq(0)");
     max_label = $(".ct-labels > foreignObject:eq(1)");
