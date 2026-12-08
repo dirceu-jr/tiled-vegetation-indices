@@ -99,13 +99,6 @@ function renderIndexHistogram() {
 
   clearIndexHistogram();
 
-  // ! - Sometimes there is a outlier
-  for (var i = 0; i < histogram_data.length; i++) {
-    if (histogram_data[i] > 10000) {
-      histogram_data[i] = 1000;
-    }
-  }
-
   var
     data = {
       labels: [statistics.min.toFixed(2), statistics.max.toFixed(2)],
@@ -172,6 +165,12 @@ function histogramPercentile(bins, total, p) {
 }
 
 function findClippedMinMax() {
+  if (typeof statistics.clipped_min === "number" && typeof statistics.clipped_max === "number") {
+    clipped_min = statistics.clipped_min;
+    clipped_max = statistics.clipped_max;
+    return;
+  }
+
   var data = statistics.histogram_256;
   var sum = data.reduce(add, 0);
 
@@ -193,6 +192,9 @@ function add(a, b) {
 
 // Remaps value (that has an expected range of in_low to in_high) into a target range of to_low to to_high
 function math_map_value(value, in_low, in_high, to_low, to_high) {
+  if (in_high === in_low) {
+    return to_low;
+  }
   return to_low + (value - in_low) * (to_high - to_low) / (in_high - in_low);
 }
 
@@ -235,7 +237,8 @@ function renderRangeInput(holder) {
   }
 
   // add input with type=range
-  var range = $("<div id='range_selector'><input type='range' multiple min='" + statistics.min + "' max='" + statistics.max + "' value='" + value + "' step='0.0001' style='width: 271px' /></div>");
+  var step = (statistics.max - statistics.min) / 1000 || 0.0001;
+  var range = $("<div id='range_selector'><input type='range' multiple min='" + statistics.min + "' max='" + statistics.max + "' value='" + value + "' step='" + step + "' style='width: 271px' /></div>");
   holder.append(range);
 
   // initialize "multirange" library
@@ -287,11 +290,10 @@ function reColorizeIndexHistogram(minVal, maxVal) {
   var high = hasExplicitRange ? maxVal : clipped_max;
 
   var
-    counter_min = Math.floor(math_map_value(low, statistics.min, statistics.max, 0, 255)),
-    counter_max = Math.floor(math_map_value(high, statistics.min, statistics.max, 0, 255)),
+    counter_min = Math.max(0, Math.min(255, Math.round(math_map_value(low, statistics.min, statistics.max, 0, 255)))),
+    counter_max = Math.max(counter_min, Math.min(255, Math.round(math_map_value(high, statistics.min, statistics.max, 0, 255)))),
     colors_needed = (counter_max - counter_min) + 1,
-    color_map = generateColorMap(colors_needed),
-    color_counter = 0
+    color_map = generateColorMap(colors_needed)
   ;
 
   var bars = $("#index_histogram svg .ct-series line");
@@ -302,8 +304,7 @@ function reColorizeIndexHistogram(minVal, maxVal) {
     } else if (i >= counter_max) {
       color = color_map[color_map.length - 1];
     } else {
-      color = color_map[color_counter];
-      color_counter++;
+      color = color_map[i - counter_min];
     }
     this.style.stroke = color;
   });
@@ -377,13 +378,12 @@ $("#vi").change(function() {
       // updated global statistics
       window.statistics = statistics;
 
-      // is VI so renders histogram
-      renderIndexHistogram();
-
       findClippedMinMax();
       clip = true;
 
-      reColorizeIndexHistogram();
+      // is VI so renders histogram
+      renderIndexHistogram();
+
       changeTileLayer();
 
     });

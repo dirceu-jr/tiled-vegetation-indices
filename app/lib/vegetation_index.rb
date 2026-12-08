@@ -6,6 +6,11 @@ class VegetationIndex
   include ColorMaps
 
   LUT_MUTEX = Mutex.new
+  HISTOGRAM_BINS = 256
+  HISTOGRAM_LOW_PERCENTILE = 0.005
+  HISTOGRAM_HIGH_PERCENTILE = 0.995
+  CLIP_LOW_PERCENTILE = 0.03
+  CLIP_HIGH_PERCENTILE = 0.97
 
   def self.rdylgn_lut_image
     @rdylgn_lut_image || LUT_MUTEX.synchronize do
@@ -17,26 +22,92 @@ class VegetationIndex
     index = index.gsub("-", "_")
 
     image = Vips::Image.new_from_file(filename)
-    result = send(index, image, band_order)[1]
+    alpha, result = send(index, image, band_order)
 
-    # Some VIs can produce NaN or ±Infinity (e.g. division by zero or invalid log domain),
-    # which breaks comparisons, histograms, and min/max calculations.
-    flat_result = finite_values(result)
+    # Exclude transparent NoData pixels (alpha == 0) and non-finite values (NaN, ±Infinity)
+    # so they do not skew percentiles, min/max, or histogram bins.
+    sorted_result = finite_values(result, alpha).sort
 
-    min, max = flat_result.minmax
-    freqs_256 = flat_result.empty? ? Array.new(256, 0.0) : flat_result.histogram(256)[1]
+    raw_min = sorted_result.first
+    raw_max = sorted_result.last
+    display_min = percentile(sorted_result, HISTOGRAM_LOW_PERCENTILE)
+    display_max = percentile(sorted_result, HISTOGRAM_HIGH_PERCENTILE)
+
+    clipped_min = percentile(sorted_result, CLIP_LOW_PERCENTILE)
+    clipped_max = percentile(sorted_result, CLIP_HIGH_PERCENTILE)
+
+    if !display_min.nil? && !display_max.nil? && !clipped_min.nil? && !clipped_max.nil?
+      clip_span = clipped_max - clipped_min
+      if clip_span > 0
+        margin = clip_span * 0.35
+        display_min = [display_min, clipped_min - margin].max
+        display_max = [display_max, clipped_max + margin].min
+      end
+    end
+
+    if !display_min.nil? && !display_max.nil? && display_min >= display_max
+      display_min = raw_min
+      display_max = raw_max
+    end
+
+    freqs_256 = build_histogram(sorted_result, display_min, display_max, HISTOGRAM_BINS)
 
     {
-      min: min,
-      max: max,
+      min: display_min,
+      max: display_max,
+      raw_min: raw_min,
+      raw_max: raw_max,
+      clipped_min: clipped_min,
+      clipped_max: clipped_max,
       histogram_256: freqs_256
     }
   end
 
-  def self.finite_values(result)
+  def self.percentile(sorted_values, p)
+    return nil if sorted_values.empty?
+    return sorted_values.first if sorted_values.length == 1
+
+    rank = p * (sorted_values.length - 1)
+    lower = rank.floor
+    upper = rank.ceil
+    weight = rank - lower
+    sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * weight
+  end
+
+  def self.build_histogram(values, min, max, bins = HISTOGRAM_BINS)
+    freqs = Array.new(bins, 0)
+    return freqs if values.empty? || min.nil? || max.nil?
+
+    span = (max - min).to_f
+    if span <= 0.0
+      freqs[0] = values.length
+      return freqs
+    end
+
+    values.each do |v|
+      next if v < min || v > max
+
+      bin = ((v - min) / span * bins).floor
+      bin = bins - 1 if bin >= bins
+      freqs[bin] += 1
+    end
+
+    freqs
+  end
+
+  def self.finite_values(result, alpha = nil)
     values = result.cast(:float).write_to_memory.unpack("f*")
-    values.select!(&:finite?)
-    values
+    if alpha.nil?
+      values.select!(&:finite?)
+      return values
+    end
+
+    alpha_values = alpha.cast(:float).write_to_memory.unpack("f*")
+    filtered = []
+    values.each_with_index do |v, i|
+      filtered << v if alpha_values[i] > 0 && v.finite?
+    end
+    filtered
   end
 
   def self.bandsplit(image, band_order)
@@ -203,7 +274,7 @@ class VegetationIndex
 
     alpha, result = send(index, image, band_order)
 
-    min, max = prepare_minmax(result, min, max)
+    min, max = prepare_minmax(result, min, max, alpha)
 
     # https://stats.stackexchange.com/questions/70801/how-to-normalize-data-to-0-1-range
     # This math is to "scale" a set (array) to values in 0->1 range
@@ -215,9 +286,9 @@ class VegetationIndex
     alpha.nil? ? rgb : rgb.bandjoin(alpha)
   end
 
-  def self.prepare_minmax(result, min, max)
+  def self.prepare_minmax(result, min, max, alpha = nil)
     if min.nil? || max.nil?
-      result_min, result_max = finite_values(result).minmax
+      result_min, result_max = finite_values(result, alpha).minmax
       min = min.nil? ? (result_min || 0.0) : min.to_f
       max = max.nil? ? (result_max || 0.0) : max.to_f
     else
