@@ -5,6 +5,14 @@ class VegetationIndex
 
   include ColorMaps
 
+  LUT_MUTEX = Mutex.new
+
+  def self.rdylgn_lut_image
+    @rdylgn_lut_image || LUT_MUTEX.synchronize do
+      @rdylgn_lut_image ||= Vips::Image.new_from_array(RdYlGn_lut).bandfold.cast(:uchar).copy(interpretation: :srgb)
+    end
+  end
+
   def self.index_statistics(index, filename, band_order=nil)
     index = index.gsub("-", "_")
 
@@ -200,8 +208,7 @@ class VegetationIndex
     # But... ~ Using min/max different then set min/max does "clip" results bellow or above min/max ~
     result = ((result-min) / (max-min).to_f) * 255
 
-    rdylgn_image = Vips::Image.new_from_array(RdYlGn_lut).bandfold.cast(:uchar).copy(interpretation: :srgb)
-    rgb = result.maplut(rdylgn_image)
+    rgb = result.maplut(rdylgn_lut_image)
 
     alpha.nil? ? rgb : rgb.bandjoin(alpha)
   end
