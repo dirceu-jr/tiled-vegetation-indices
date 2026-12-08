@@ -1,85 +1,98 @@
 # Tiled Vegetation Indices
 
-Ruby on Rails web-application that leverages **[libvips](https://libvips.github.io/libvips/)** image processing library and **[Leaflet](https://leafletjs.com)** interactive maps library to apply [Vegetation Indices](https://en.wikipedia.org/wiki/Vegetation_Index) (VIs) on [map tiles](https://en.wikipedia.org/wiki/Tiled_web_map).
+A Ruby on Rails web application that uses **[libvips](https://libvips.github.io/libvips/)** (via `ruby-vips`) and **[Leaflet](https://leafletjs.com/)** to compute and colorize [Vegetation Indices](https://en.wikipedia.org/wiki/Vegetation_Index) (VIs) on-the-fly over [map tiles](https://en.wikipedia.org/wiki/Tiled_web_map).
 
-The approach was taken after analyzing how **[DroneDeploy](https://www.dronedeploy.com/)** works with VIs.
-
-It is being published as open source to demonstrate how [WebODM](https://github.com/OpenDroneMap/WebODM) contributors can apply VIs on-the-fly on map tiles. This approach avoids the need to store different tiles for each VI.
+Inspired by how **[DroneDeploy](https://www.dronedeploy.com/)** renders interactive Plant Health maps, this open-source project demonstrates how platforms like **[WebODM](https://github.com/OpenDroneMap/WebODM)** can apply vegetation indices dynamically per tile without storing separate pre-rendered tile sets for every index.
 
 ## Approach
 
-It is generated a **thumbnail** of the full orthophoto. Then it is applied each one of the implemented indices on the thumbnail and is saved a **histogram** of each **index result**.
+1. **Thumbnail statistics (`rake indices:statistics`):**
+   - `VegetationIndex.generate_orthophoto_statistics` generates a 500px-wide thumbnail of each orthophoto so statistics can be computed quickly with low memory usage.
+   - `VegetationIndex.index_statistics` evaluates each VI on the thumbnail, excludes transparent NoData pixels (`alpha == 0`) and non-finite values (`NaN`, `±Infinity`), and computes:
+     - **`min` / `max`:** Robust **0.5th–99.5th** percentile display range (with a `±35%` heavy-tail cap around the clip span so skewed indices like `BAI` still fill the chart).
+     - **`clipped_min` / `clipped_max`:** Exact **3rd–97th** percentile bounds for high-contrast default stretching.
+     - **`histogram_256`:** 256-bin linear histogram across `[min, max]`, smoothed with a 1D Gaussian kernel (σ = 2.5) to eliminate 8-bit integer quantization artifacts.
+   - Results are saved to `public/indices_statistics/<index>.json`.
 
-The histogram is then used to calculate a `min` and `max` used to "clip" results bellow/above min/max on individual tiles.
+2. **On-the-fly tile rendering (`/vegetation_index`):**
+   - `VegetationIndexController#index` renders each requested tile on demand via `VegetationIndex.apply_index`, rescaling pixel values from `[min, max]` to `0..255` and applying a cached 256-entry `RdYlGn` lookup table (`Vips::Image#maplut`).
+   - Responses include `Cache-Control` (`public, max-age=86400`), `ETag`, and `Last-Modified` headers so browsers and conditional `304` requests avoid redundant image processing.
+
+3. **Interactive map & histogram (`map.js`):**
+   - Loads the precomputed statistics JSON and draws a 256-bar **Chartist** histogram colored with `d3-scale-chromatic` (`RdYlGn`) alongside a dual-handle **Multirange** slider initialized at `[clipped_min, clipped_max]`.
+   - Dragging the slider live-recolors the histogram bars and updates the min/max labels in real time; releasing reloads the Leaflet tile layer in place without resetting zoom or pan.
 
 ## Implemented Indices
 
-### RGB based:
-* VARI
-* GLI
-* IOR
-* NGRI
+### Enabled in UI & Statistics Task
 
-### NIR based:
-* NDVI
-* BAI
-* SAVI
-* MNLI
-* MSR
-* RDVI
-* TDVI
-* OSAVI
-* LAI
+**RGB based (`RGB`):**
+- **VARI** — Visible Atmospherically Resistant Index
+- **GLI** — Green Leaf Index
+- **IOR** — Iron Oxide Ratio
+- **NGRI** — Normalized Green-Red Difference Index
 
-## Screen Capture
+**NIR based (`RGN`):**
+- **NDVI** — Normalized Difference Vegetation Index
+- **BAI** — Burned Area Index
+- **SAVI** — Soil-Adjusted Vegetation Index
+- **MNLI** — Modified Nonlinear Vegetation Index
+- **MSR** — Modified Simple Ratio
+- **RDVI** — Renormalized Difference Vegetation Index
+- **TDVI** — Transformed Difference Vegetation Index
+- **OSAVI** — Optimized Soil-Adjusted Vegetation Index
+- **LAI** — Leaf Area Index (SAVI-based)
 
-### RGB based VARI
+### Additional Indices Defined in `VegetationIndex`
 
-![alt text](https://raw.githubusercontent.com/dirceup/tiled-vegetation-indices/master/public/VARI.png)
+- **GNDVI** — Green Normalized Difference Vegetation Index (`RGN`)
+- **GRVI** — Green Ratio Vegetation Index (`RGN`)
+- **NDWI** — Normalized Difference Water Index (`RGN`)
+- **CVI** — Chlorophyll Vegetation Index (`RGN`)
+- **CI_G** — Green Chlorophyll Index (`RGN`)
+- **EVI** — Enhanced Vegetation Index *(requires Red, Blue, and NIR bands)*
 
-### NIR based NDVI
+## Screen Captures
 
-![alt text](https://raw.githubusercontent.com/dirceup/tiled-vegetation-indices/master/public/NDVI.png)
+### RGB-based VARI
 
-## Where to look
+![RGB-based VARI map and histogram](https://raw.githubusercontent.com/dirceup/tiled-vegetation-indices/master/public/VARI.png)
 
-[app/lib/vegetation_index.rb](https://github.com/dirceup/tiled-vegetation-indices/blob/master/app/lib/vegetation_index.rb)
+### NIR-based NDVI
 
-[app/controllers/vegetation_index_controller.rb](https://github.com/dirceup/tiled-vegetation-indices/blob/master/app/controllers/vegetation_index_controller.rb)
+![NIR-based NDVI map and histogram](https://raw.githubusercontent.com/dirceup/tiled-vegetation-indices/master/public/NDVI.png)
 
-[app/assets/javascripts/map.js](https://github.com/dirceup/tiled-vegetation-indices/blob/master/app/assets/javascripts/map.js)
+## Getting Started
 
-## Wait, what?
+### Requirements
+- **[Ruby](https://www.ruby-lang.org/en/)** `3.4.7`
+- **[Ruby on Rails](https://rubyonrails.org/)** `~> 8.1.0`
+- **[libvips](https://libvips.github.io/libvips/)** (used via [`ruby-vips`](https://github.com/libvips/ruby-vips) `~> 2.3`)
 
-Please follow through this file: [app/lib/vegetation_index.rb](https://github.com/dirceup/tiled-vegetation-indices/blob/master/app/lib/vegetation_index.rb) and below explanation →
+### Setup & Run
 
-The method `generate_orthophoto_statistics` does generate a reduced dimension version of the full orthophoto because it is more efficient computationally to proceed with it reduced.
-It then calls `run_and_store_indices_statistics` that will call `index_statistics` for each Vegetation Index that we want to use.
+```bash
+bundle install
+bundle exec rake indices:statistics
+bin/rails server
+```
 
-`index_statistics` does apply a specified Vegetation Index to the reduced orthophoto and returns its "min", "max", "clipped_min", and "clipped_max" values (ignoring the first and last 3% of pixel values for better contrast) along with a "histogram with 256 bins".
+Then open `http://localhost:3000` in your browser.
 
-Now you can call `apply_index` for each tile generated from the full dimension orthophoto sending the "min"/"max" (or "clipped_min"/"clipped_max") calculated by `index_statistics`.
+## Where to Look
+
+- [app/lib/vegetation_index.rb](app/lib/vegetation_index.rb) — VI formulas, NoData/non-finite filtering, percentile & Gaussian-smoothed histogram calculation, cached LUT, and per-tile rendering
+- [app/lib/colormaps.rb](app/lib/colormaps.rb) — 256-entry `RdYlGn` RGB lookup table
+- [app/controllers/vegetation_index_controller.rb](app/controllers/vegetation_index_controller.rb) — On-the-fly PNG tile endpoint with HTTP caching (`Cache-Control`, `ETag`, `Last-Modified`)
+- [app/assets/javascripts/map.js](app/assets/javascripts/map.js) — Leaflet map, Chartist histogram, live-recoloring Multirange slider, and dynamic tile URL updates
+- [lib/tasks/generate_indices_statistics.rake](lib/tasks/generate_indices_statistics.rake) — Rake task to regenerate `public/indices_statistics/*.json`
 
 ## JavaScript Libraries Used
 
-#### [Leaflet](https://leafletjs.com/)
-
-#### [Chartist](https://gionkunz.github.io/chartist-js/)
-
-#### [jQuery 3.8.0](https://jquery.com/)
-
-#### [Multirange](https://leaverou.github.io/multirange/)
-
-#### [d3-color](https://d3js.org/d3-color/)
-
-#### [d3-interpolate](https://d3js.org/d3-interpolate/)
-
-#### [d3-scale-chromatic](https://d3js.org/d3-scale-chromatic/)
-
-## Requeriments
-
-#### [libvips](https://github.com/libvips/ruby-vips)
-
-#### [Ruby](https://www.ruby-lang.org/en/)
-
-#### [Ruby on Rails](https://rubyonrails.org/)
+- **[Leaflet 1.9.4](https://leafletjs.com/)**
+- **[Chartist 2.4.0](https://chartist.dev/)**
+- **[jQuery 3.8.0](https://jquery.com/)**
+- **[Multirange](https://leaverou.github.io/multirange/)**
+- **[d3-color 3.1.1](https://d3js.org/d3-color/)**
+- **[d3-interpolate 3.0.2](https://d3js.org/d3-interpolate/)**
+- **[d3-scale-chromatic 3.1.1](https://d3js.org/d3-scale-chromatic/)**
