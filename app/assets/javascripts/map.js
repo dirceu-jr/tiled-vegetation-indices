@@ -8,9 +8,10 @@ var
   statistics,
   clip = false,
   clipped_min,
-  clipped_max
+  clipped_max,
+  min_label,
+  max_label
 ;
-
 
 function addTileLayer(info) {
 
@@ -53,17 +54,19 @@ function indices_of_base(base) {
   // updates tile
   get_tiles_info(base);
 
+  var selects = [];
+
   if (base == "rgb") {
-    var selects = ["vari", "gli", "ior", "ngri"];
+    selects = ["vari", "gli", "ior", "ngri"];
   } else if (base == "nir") {
-    var selects = ["ndvi", "savi", "mnli", "osavi", "bai", "msr", "rdvi", "tdvi", "lai"];
+    selects = ["ndvi", "savi", "mnli", "osavi", "bai", "msr", "rdvi", "tdvi", "lai"];
   }
 
   var html = ["<option value='none'>None</option>"];
 
-  for (select in selects) {
+  for (var i = 0; i < selects.length; i++) {
     html.push(
-      "<option value='", selects[select], "'>", selects[select].toUpperCase(), "</option>"
+      "<option value='", selects[i], "'>", selects[i].toUpperCase(), "</option>"
     );
   }
 
@@ -91,9 +94,9 @@ function renderIndexHistogram() {
   }
 
   // ! - Sometimes there is a outlier
-  for (var el in histogram_data) {
-      if (histogram_data[el] > 10000) {
-          histogram_data[el] = 1000;
+  for (var i = 0; i < histogram_data.length; i++) {
+      if (histogram_data[i] > 10000) {
+          histogram_data[i] = 1000;
       }
   }
 
@@ -234,13 +237,14 @@ function renderRangeInput(holder) {
   }
 
   // verify if clip option is enabled
+  var value;
   if (clip) {
       // use clipped calculated values
-      var value = clipped_min + "," + clipped_max;
+      value = clipped_min + "," + clipped_max;
 
       updateMinMaxLabels(clipped_min, clipped_max);
   } else {
-      var value = statistics.min + "," + statistics.max;
+      value = statistics.min + "," + statistics.max;
   }
 
   // add input with type=range
@@ -299,12 +303,13 @@ function reColorizeIndexHistogram() {
 
       var bars = $("#index_histogram svg .ct-series line");
       bars.each(function(i) {
+          var color;
           if (i <= counter_min) {
-              var color = color_map[0];
+              color = color_map[0];
           } else if (i >= counter_max) {
-              var color = color_map[color_map.length-1];
+              color = color_map[color_map.length-1];
           } else {
-              var color = color_map[color_counter];
+              color = color_map[color_counter];
               color_counter++;
           }
           this.style = "stroke-width: 1px; stroke: " + color;
@@ -358,7 +363,7 @@ var basemaps = {
       minZoom: 0,
       label: 'No Map'
   })
-}
+};
 
 var autolayers = L.control.autolayers({
   overlays: {},
@@ -376,8 +381,8 @@ $("#base").change(function() {
 
 $("#vi").change(function() {
   var
-    val = $(this).val()
-    base = $("#base").val();
+    val = $(this).val(),
+    base = $("#base").val()
   ;
 
   if (val == "none") {
