@@ -124,7 +124,7 @@ function renderIndexHistogram() {
         offset: -2
       }
     },
-    color_map = generateColorMap("RdYlGn", 256)
+    color_map = generateColorMap(256)
   ;
 
   // use Chartist library to draw a chart
@@ -197,7 +197,7 @@ function math_map_value(value, in_low, in_high, to_low, to_high) {
 }
 
 // Generate a colormap using d3-scale-chromatic
-function generateColorMap(colormap, nshades) {
+function generateColorMap(nshades) {
   if (nshades <= 1) {
     return [d3.interpolateRdYlGn(0.5)];
   }
@@ -290,7 +290,7 @@ function reColorizeIndexHistogram(minVal, maxVal) {
     counter_min = Math.floor(math_map_value(low, statistics.min, statistics.max, 0, 255)),
     counter_max = Math.floor(math_map_value(high, statistics.min, statistics.max, 0, 255)),
     colors_needed = (counter_max - counter_min) + 1,
-    color_map = generateColorMap("RdYlGn", colors_needed),
+    color_map = generateColorMap(colors_needed),
     color_counter = 0
   ;
 
