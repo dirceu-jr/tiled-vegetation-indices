@@ -198,7 +198,7 @@ class VegetationIndex
     # https://stats.stackexchange.com/questions/70801/how-to-normalize-data-to-0-1-range
     # This math is to "scale" a set (array) to values in 0->1 range
     # But... ~ Using min/max different then set min/max does "clip" results bellow or above min/max ~
-    result = ((result-min) / (max-min).to_f) * 256
+    result = ((result-min) / (max-min).to_f) * 255
 
     rdylgn_image = Vips::Image.new_from_array(RdYlGn_lut).bandfold.cast(:uchar).copy(interpretation: :srgb)
     rgb = result.maplut(rdylgn_image)
