@@ -2,7 +2,6 @@ var
   map = L.map('map', {
     attributionControl: false
   }),
-  info = {},
   tile_layer,
   index_histogram_chart,
   statistics,
@@ -14,9 +13,6 @@ var
 ;
 
 function addTileLayer(info) {
-
-  // updates global (to be used by VIs)
-  window.info = info;
 
   // clear previous
   if (tile_layer) {
@@ -319,6 +315,10 @@ function reColorizeIndexHistogram() {
 }
 
 function changeTileLayer() {
+  if (!tile_layer) {
+    return;
+  }
+
   var
     min = statistics.min,
     max = statistics.max
@@ -334,10 +334,6 @@ function changeTileLayer() {
     val = $("#vi").val(),
     tile_url = ["/vegetation_index?index=", val, "&min=", min, "&max=", max, "&tile=", base, "_tiles/{z}/{x}/{y}.png"]
   ;
-
-  // if (band_order != "") {
-  //   tile_url.push("&band_order=", band_order);
-  // }
 
   tile_layer.setUrl(tile_url.join(""));
 }
@@ -385,10 +381,6 @@ $("#vi").change(function() {
 
       // updated global statistics
       window.statistics = statistics;
-
-      // update global info
-      info.tiles = ["/vegetation_index?index=", val, "&min=", statistics["min"], "&max=", statistics["max"], "&tile=", base, "_tiles/{z}/{x}/{y}.png"];
-      addTileLayer(info);
 
       // is VI so renders histogram
       renderIndexHistogram();
