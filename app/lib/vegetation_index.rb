@@ -34,7 +34,9 @@ class VegetationIndex
   end
 
   def self.finite_values(result)
-    result.to_a.flatten.select(&:finite?)
+    values = result.cast(:float).write_to_memory.unpack("f*")
+    values.select!(&:finite?)
+    values
   end
 
   def self.bandsplit(image, band_order)
