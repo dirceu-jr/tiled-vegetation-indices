@@ -105,34 +105,34 @@ function renderIndexHistogram() {
 
   // ! - Sometimes there is a outlier
   for (var i = 0; i < histogram_data.length; i++) {
-      if (histogram_data[i] > 10000) {
-          histogram_data[i] = 1000;
-      }
+    if (histogram_data[i] > 10000) {
+      histogram_data[i] = 1000;
+    }
   }
 
   var
-      data = {
-          labels: [statistics.min.toFixed(2), statistics.max.toFixed(2)],
-          series: [
-              histogram_data
-          ]
+    data = {
+      labels: [statistics.min.toFixed(2), statistics.max.toFixed(2)],
+      series: [
+        histogram_data
+      ]
+    },
+    options = {
+      width: 279,
+      height: 160,
+      axisX: {
+        offset: 15
       },
-      options = {
-          width: 279,
-          height: 160,
-          axisX: {
-              offset: 15
-          },
-          axisY: {
-              showLabel: false,
-              offset: -2
-          }
-      },
-      // used to colorize chart bars
-      // color_counter = 0,
-      // used in chart for each bar draw
-      draw_counter = 0,
-      color_map = generateColorMap("RdYlGn", 256)
+      axisY: {
+        showLabel: false,
+        offset: -2
+      }
+    },
+    // used to colorize chart bars
+    // color_counter = 0,
+    // used in chart for each bar draw
+    draw_counter = 0,
+    color_map = generateColorMap("RdYlGn", 256)
   ;
 
   // use Chartist library to draw a chart
@@ -140,38 +140,38 @@ function renderIndexHistogram() {
 
   // on draw of every element of chart
   index_histogram_chart.on("draw", function(context) {
-      // only if element is "bar"
-      if (context.type == "bar") {
-          var color = color_map[draw_counter];
-          draw_counter++;
+    // only if element is "bar"
+    if (context.type == "bar") {
+      var color = color_map[draw_counter];
+      draw_counter++;
 
-          // apply a different color in each bar using pre-defined "color_map"
-          context.element.attr({
-              style: "stroke-width: 1px; stroke: " + color
-          });
-          
-          if (draw_counter >= histogram_data.length) {
-              draw_counter = 0;
-          }
+      // apply a different color in each bar using pre-defined "color_map"
+      context.element.attr({
+        style: "stroke-width: 1px; stroke: " + color
+      });
+
+      if (draw_counter >= histogram_data.length) {
+        draw_counter = 0;
       }
+    }
   });
 
   // on chart "draw end"
   index_histogram_chart.on("created", function() {
-      // adjust labels position
-      min_label = $(".ct-labels > foreignObject:eq(0)");
-      max_label = $(".ct-labels > foreignObject:eq(1)");
+    // adjust labels position
+    min_label = $(".ct-labels > foreignObject:eq(0)");
+    max_label = $(".ct-labels > foreignObject:eq(1)");
 
-      if (min_label[0]) {
-          min_label[0].setAttribute("x", "0");
-      }
+    if (min_label[0]) {
+      min_label[0].setAttribute("x", "0");
+    }
 
-      if (max_label[0]) {
-          max_label[0].setAttribute("x", "254");
-      }
+    if (max_label[0]) {
+      max_label[0].setAttribute("x", "254");
+    }
 
-      renderRangeInput(holder);
-      reColorizeIndexHistogram();
+    renderRangeInput(holder);
+    reColorizeIndexHistogram();
   });
 }
 
@@ -180,12 +180,12 @@ function histogramPercentile(bins, total, p) {
   var cumulative = 0;
 
   for (var i = 0; i < bins.length; i++) {
-      var next = cumulative + bins[i];
-      if (next >= target && bins[i] > 0) {
-          var fraction = (target - cumulative) / bins[i];
-          return (i + fraction) / bins.length;
-      }
-      cumulative = next;
+    var next = cumulative + bins[i];
+    if (next >= target && bins[i] > 0) {
+      var fraction = (target - cumulative) / bins[i];
+      return (i + fraction) / bins.length;
+    }
+    cumulative = next;
   }
 
   return 1;
@@ -196,9 +196,9 @@ function findClippedMinMax() {
   var sum = data.reduce(add, 0);
 
   if (sum === 0) {
-      clipped_min = statistics.min;
-      clipped_max = statistics.max;
-      return;
+    clipped_min = statistics.min;
+    clipped_max = statistics.max;
+    return;
   }
 
   var range = statistics.max - statistics.min;
@@ -219,35 +219,35 @@ function math_map_value(value, in_low, in_high, to_low, to_high) {
 // Generate a colormap using d3-scale-chromatic
 function generateColorMap(colormap, nshades) {
   var
-      step = 1/(nshades-1),
-      result = []
+    step = 1/(nshades-1),
+    result = []
   ;
   for (var i = 0; i <= (nshades-1); i++) {
-      var color = d3.interpolateRdYlGn(i * step);
-      result.push(color);
+    var color = d3.interpolateRdYlGn(i * step);
+    result.push(color);
   }
-  
+
   return result;
 }
 
 // clear previous added and add multirange slider
 function renderRangeInput(holder) {
-  
+
   // clear previous added
   var range_holder = $("#range_selector");
   if (range_holder[0]) {
-      range_holder.remove();
+    range_holder.remove();
   }
 
   // verify if clip option is enabled
   var value;
   if (clip) {
-      // use clipped calculated values
-      value = clipped_min + "," + clipped_max;
+    // use clipped calculated values
+    value = clipped_min + "," + clipped_max;
 
-      updateMinMaxLabels(clipped_min, clipped_max);
+    updateMinMaxLabels(clipped_min, clipped_max);
   } else {
-      value = statistics.min + "," + statistics.max;
+    value = statistics.min + "," + statistics.max;
   }
 
   // add input with type=range
@@ -260,73 +260,73 @@ function renderRangeInput(holder) {
   // when user end dragging the range selector
   $("#range_selector input").on("change", function() {
 
-      // set clip mode on when change range
-      clip = true;
+    // set clip mode on when change range
+    clip = true;
 
-      // set min/max used by Tile rendering and re-load Tiles
-      clipped_min = this.valueLow;
-      clipped_max = this.valueHigh;
-      changeTileLayer();
+    // set min/max used by Tile rendering and re-load Tiles
+    clipped_min = this.valueLow;
+    clipped_max = this.valueHigh;
+    changeTileLayer();
 
-      // re-render Index Histogram chart to it use clipped_min & clipped_max
-      reColorizeIndexHistogram();
-      
+    // re-render Index Histogram chart to it use clipped_min & clipped_max
+    reColorizeIndexHistogram();
+
   });
 
   // when value of range selector changes
   $("#range_selector input").on("input", function() {
-      updateMinMaxLabels(this.valueLow, this.valueHigh);
+    updateMinMaxLabels(this.valueLow, this.valueHigh);
   });
 }
 
 // update Index histogram chart labels
 function updateMinMaxLabels(valueLow, valueHigh) {
   if (min_label && min_label[0]) {
-      // update labels values
-      min_label[0].childNodes[0].innerText = valueLow.toFixed(2);
-      max_label[0].childNodes[0].innerText = valueHigh.toFixed(2);
-      // update labels positions mapping values to meet min/max positions in pixels
-      min_label[0].setAttribute("x", math_map_value(valueLow, statistics.min, statistics.max, 0, 254));
-      max_label[0].setAttribute("x", math_map_value(valueHigh, statistics.min, statistics.max, 0, 254));
+    // update labels values
+    min_label[0].childNodes[0].innerText = valueLow.toFixed(2);
+    max_label[0].childNodes[0].innerText = valueHigh.toFixed(2);
+    // update labels positions mapping values to meet min/max positions in pixels
+    min_label[0].setAttribute("x", math_map_value(valueLow, statistics.min, statistics.max, 0, 254));
+    max_label[0].setAttribute("x", math_map_value(valueHigh, statistics.min, statistics.max, 0, 254));
   }
 }
 
 // when user select a custom range of min/max we re-colorize Histogram Graph considering select range
 function reColorizeIndexHistogram() {
-  if (clip) {    
-      var
-          counter_min = Math.floor(math_map_value(clipped_min, statistics.min, statistics.max, 0, 255)),
-          counter_max = Math.floor(math_map_value(clipped_max, statistics.min, statistics.max, 0, 255)),
-          colors_needed = (counter_max - counter_min) + 1,
-          color_map = generateColorMap("RdYlGn", colors_needed),
-          color_counter = 0
-      ;
+  if (clip) {
+    var
+      counter_min = Math.floor(math_map_value(clipped_min, statistics.min, statistics.max, 0, 255)),
+      counter_max = Math.floor(math_map_value(clipped_max, statistics.min, statistics.max, 0, 255)),
+      colors_needed = (counter_max - counter_min) + 1,
+      color_map = generateColorMap("RdYlGn", colors_needed),
+      color_counter = 0
+    ;
 
-      var bars = $("#index_histogram svg .ct-series line");
-      bars.each(function(i) {
-          var color;
-          if (i <= counter_min) {
-              color = color_map[0];
-          } else if (i >= counter_max) {
-              color = color_map[color_map.length-1];
-          } else {
-              color = color_map[color_counter];
-              color_counter++;
-          }
-          this.style = "stroke-width: 1px; stroke: " + color;
-      });   
+    var bars = $("#index_histogram svg .ct-series line");
+    bars.each(function(i) {
+      var color;
+      if (i <= counter_min) {
+        color = color_map[0];
+      } else if (i >= counter_max) {
+        color = color_map[color_map.length-1];
+      } else {
+        color = color_map[color_counter];
+        color_counter++;
+      }
+      this.style = "stroke-width: 1px; stroke: " + color;
+    });
   }
 }
 
 function changeTileLayer() {
   var
-      min = statistics.min,
-      max = statistics.max
+    min = statistics.min,
+    max = statistics.max
   ;
 
   if (clip) {
-      min = clipped_min;
-      max = clipped_max;
+    min = clipped_min;
+    max = clipped_max;
   }
 
   var
@@ -336,7 +336,7 @@ function changeTileLayer() {
   ;
 
   // if (band_order != "") {
-  //     tile_url.push("&band_order=", band_order);
+  //   tile_url.push("&band_order=", band_order);
   // }
 
   tile_layer.setUrl(tile_url.join(""));
@@ -345,19 +345,19 @@ function changeTileLayer() {
 // initialize base layers
 var basemaps = {
   'Google Maps Hybrid': L.tileLayer('//{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
-      subdomains: ['mt0','mt1','mt2','mt3'],
-      maxZoom: 21,
-      minZoom: 0
-      // detectRetina: true
+    subdomains: ['mt0','mt1','mt2','mt3'],
+    maxZoom: 21,
+    minZoom: 0
+    // detectRetina: true
   }).addTo(map),
   'Google Maps Terrain': L.tileLayer('//{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {
-      subdomains: ['mt0','mt1','mt2','mt3'],
-      maxZoom: 21,
-      minZoom: 0
+    subdomains: ['mt0','mt1','mt2','mt3'],
+    maxZoom: 21,
+    minZoom: 0
   }),
   'No Map': L.tileLayer('/1px.gif', {
-      maxZoom: 21,
-      minZoom: 0
+    maxZoom: 21,
+    minZoom: 0
   })
 };
 
