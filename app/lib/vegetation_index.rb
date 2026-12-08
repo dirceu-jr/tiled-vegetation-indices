@@ -1,4 +1,3 @@
-require 'histogram/array'
 require 'json'
 
 class VegetationIndex
