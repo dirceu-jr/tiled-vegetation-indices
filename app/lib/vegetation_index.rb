@@ -28,8 +28,6 @@ class VegetationIndex
     # so they do not skew percentiles, min/max, or histogram bins.
     sorted_result = finite_values(result, alpha).sort
 
-    raw_min = sorted_result.first
-    raw_max = sorted_result.last
     display_min = percentile(sorted_result, HISTOGRAM_LOW_PERCENTILE)
     display_max = percentile(sorted_result, HISTOGRAM_HIGH_PERCENTILE)
 
@@ -46,8 +44,8 @@ class VegetationIndex
     end
 
     if !display_min.nil? && !display_max.nil? && display_min >= display_max
-      display_min = raw_min
-      display_max = raw_max
+      display_min = sorted_result.first
+      display_max = sorted_result.last
     end
 
     freqs_256 = build_histogram(sorted_result, display_min, display_max, HISTOGRAM_BINS)
@@ -55,8 +53,6 @@ class VegetationIndex
     {
       min: display_min,
       max: display_max,
-      raw_min: raw_min,
-      raw_max: raw_max,
       clipped_min: clipped_min,
       clipped_max: clipped_max,
       histogram_256: freqs_256
