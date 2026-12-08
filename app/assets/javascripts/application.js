@@ -14,7 +14,6 @@
 //= require activestorage
 //= require jquery-3.4.0.min.js
 //= require leaflet.js
-//= require leaflet-autolayers.js
 //= require leaflet-asset-pipeline.js
 //= require d3-color.min.js
 //= require d3-interpolate.min.js

@@ -64,8 +64,6 @@ Now you can call `apply_index` for each tile generated from the full dimension o
 
 #### [Leaflet](https://leafletjs.com/)
 
-#### [Leaflet.AutoLayers](https://github.com/aebadirad/Leaflet.AutoLayers)
-
 #### [Chartist](https://gionkunz.github.io/chartist-js/)
 
 #### [jQuery 3.4.0](https://jquery.com/)

@@ -347,28 +347,21 @@ var basemaps = {
   'Google Maps Hybrid': L.tileLayer('//{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
       subdomains: ['mt0','mt1','mt2','mt3'],
       maxZoom: 21,
-      minZoom: 0,
-      label: 'Google Maps Hybrid'
+      minZoom: 0
       // detectRetina: true
   }).addTo(map),
   'Google Maps Terrain': L.tileLayer('//{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {
       subdomains: ['mt0','mt1','mt2','mt3'],
       maxZoom: 21,
-      minZoom: 0,
-      label: 'Google Maps Terrain'
+      minZoom: 0
   }),
   'No Map': L.tileLayer('/1px.gif', {
       maxZoom: 21,
-      minZoom: 0,
-      label: 'No Map'
+      minZoom: 0
   })
 };
 
-var autolayers = L.control.autolayers({
-  overlays: {},
-  selectedOverlays: [],
-  baseLayers: basemaps
-}).addTo(map);
+L.control.layers(basemaps).addTo(map);
 
 
 $("#base").change(function() {
