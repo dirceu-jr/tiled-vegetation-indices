@@ -166,37 +166,36 @@ function renderIndexHistogram() {
 }
 
 
-function findClippedMinMax() {
-  var
-      data = statistics.histogram_256,
-      // used to find clipped_min and clipped_max with data
-      sum = data.reduce(add, 0),
-      clip_3_percent = sum * .03,
-      lower_sum = 0,
-      upper_sum = 0,
-      last_lower_i,
-      last_upper_i
-  ;
+function histogramPercentile(bins, total, p) {
+  var target = total * p;
+  var cumulative = 0;
 
-  // iterate over data
-  for (var i = 0; i < data.length; i++) {
-      // summing up values in lower_sum til the sum is >= 3% of the sum of all data values
-      // last_lower_i will be the data position right before lower_sum summed equal to 3% of the sum of all data values
-      if (lower_sum < clip_3_percent) {
-          lower_sum += data[i];
-          last_lower_i = i;
+  for (var i = 0; i < bins.length; i++) {
+      var next = cumulative + bins[i];
+      if (next >= target && bins[i] > 0) {
+          var fraction = (target - cumulative) / bins[i];
+          return (i + fraction) / bins.length;
       }
-
-      // the same with last_upper_i
-      if (upper_sum < clip_3_percent) {
-          upper_sum += data[data.length-1-i];
-          last_upper_i = data.length-1-i;
-      }
+      cumulative = next;
   }
 
-  // remap last_lower_i and last_upper_i "position" into min/max range of "Statistics"
-  clipped_min = math_map_value(last_lower_i, 0, 255, statistics.min, statistics.max);
-  clipped_max = math_map_value(last_upper_i, 0, 255, statistics.min, statistics.max);
+  return 1;
+}
+
+
+function findClippedMinMax() {
+  var data = statistics.histogram_256;
+  var sum = data.reduce(add, 0);
+
+  if (sum === 0) {
+      clipped_min = statistics.min;
+      clipped_max = statistics.max;
+      return;
+  }
+
+  var range = statistics.max - statistics.min;
+  clipped_min = statistics.min + histogramPercentile(data, sum, 0.03) * range;
+  clipped_max = statistics.min + histogramPercentile(data, sum, 0.97) * range;
 }
 
 
